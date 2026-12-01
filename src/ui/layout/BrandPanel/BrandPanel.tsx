@@ -1,8 +1,16 @@
 import logoMark from '@/ui/assets/logo-mark.svg';
 import styles from './BrandPanel.module.css';
 
-/** Panel de marca del diseño (Figma, nodo 2:3). */
-export function BrandPanel() {
+type BrandPanelProps = {
+  title?: string;
+  subtitle?: string;
+};
+
+/** Panel de marca del diseño compartido. */
+export function BrandPanel({
+  title = 'Tu dinero,\nsin fronteras.',
+  subtitle = 'Envía, recibe y paga en segundos. Una billetera pensada para tu día a día.',
+}: BrandPanelProps) {
   return (
     <header className={styles.panel}>
       <div className={styles.logo}>
@@ -12,13 +20,14 @@ export function BrandPanel() {
 
       <div className={styles.headline}>
         <p className={styles.title}>
-          Tu dinero,
-          <br />
-          sin fronteras.
+          {title.split('\n').map((line) => (
+            <span key={line}>
+              {line}
+              <br />
+            </span>
+          ))}
         </p>
-        <p className={styles.subtitle}>
-          Envía, recibe y paga en segundos. Una billetera pensada para tu día a día.
-        </p>
+        <p className={styles.subtitle}>{subtitle}</p>
       </div>
 
       <div className={styles.card} aria-hidden="true">

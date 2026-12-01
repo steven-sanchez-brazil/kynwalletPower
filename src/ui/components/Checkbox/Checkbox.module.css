@@ -42,3 +42,10 @@
   color: var(--neutral-700);
   cursor: pointer;
 }
+
+.error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger-600);
+}

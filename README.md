@@ -5,6 +5,10 @@ billetera virtual KynWallet. Reproduce el diseño de Figma
 ([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2)),
 valida los campos y simula la autenticación contra cuentas ficticias, sin backend ni base de datos.
 
+También incluye el registro demostrativo en [`/registro`](http://localhost:5173/registro),
+basado en el frame `04 · Registro`. El registro valida los datos en el cliente y redirige a
+Login con un mensaje de éxito; no crea ni persiste cuentas reales y no inicia sesión.
+
 Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/).
 
 ## Requisitos

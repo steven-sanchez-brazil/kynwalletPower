@@ -1,0 +1,46 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.formPanel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  background: var(--neutral-0);
+}
+
+.content {
+  width: 100%;
+  max-width: 400px;
+}
+
+@media (max-width: 959px) {
+  .screen :global(header) {
+    min-height: 72px;
+  }
+
+  .formPanel {
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 960px) {
+  .screen {
+    display: grid;
+    grid-template-columns: 43% 1fr;
+  }
+
+  .formPanel {
+    padding: 40px 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .screen {
+    grid-template-columns: 620px 1fr;
+  }
+}

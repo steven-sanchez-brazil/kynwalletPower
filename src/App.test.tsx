@@ -27,3 +27,23 @@ describe('App · accesibilidad de la pantalla completa (FR-015, SC-005)', () => 
     await expectNoA11yViolations(container);
   });
 });
+
+describe('App · rutas de Registro', () => {
+  beforeEach(() => {
+    window.history.replaceState({}, '', '/login');
+  });
+
+  it('abre Registro directamente en /registro', () => {
+    window.history.replaceState({}, '', '/registro');
+    render(<App authenticate={createAuthStub().authenticate} />);
+    expect(screen.getByRole('heading', { name: 'Crea tu cuenta' })).toBeInTheDocument();
+  });
+
+  it('Login muestra una sola vez el éxito sin cambiar autenticación', () => {
+    window.history.pushState({ registrationSuccess: true }, '', '/login');
+    render(<App authenticate={createAuthStub().authenticate} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '¡Registro de demostración completado correctamente! No se creó una cuenta real.',
+    );
+  });
+});
