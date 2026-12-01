@@ -1,0 +1,12 @@
+/* Reutiliza el estilo de la variante "link" del botón (Constitución 8.5). */
+.link {
+  composes: link from '../Button/Button.module.css';
+  display: inline-flex;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

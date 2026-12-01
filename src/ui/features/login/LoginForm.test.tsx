@@ -4,9 +4,9 @@ import { createAuthStub } from '@/test/authStub';
 import { TEST_ACCOUNT } from '@/test/fixtures';
 import { LoginForm } from './LoginForm';
 
-function setup(stub = createAuthStub()) {
+function setup(stub = createAuthStub(), props: { successNotice?: boolean } = {}) {
   const user = userEvent.setup();
-  render(<LoginForm authenticate={stub.authenticate} />);
+  render(<LoginForm authenticate={stub.authenticate} {...props} />);
   const email = screen.getByLabelText('Correo electrónico');
   const password = screen.getByLabelText('Contraseña');
   const submit = () => user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
@@ -179,7 +179,7 @@ describe('LoginForm · US3 Validar los campos antes de enviar', () => {
 });
 
 describe('LoginForm · US5 Elementos del diseño fuera de alcance', () => {
-  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple', 'Regístrate'])(
+  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple'])(
     'US5-1: "%s" muestra el aviso y conserva los datos',
     async (name) => {
       const { user, stub, email, password } = setup();
@@ -218,7 +218,7 @@ describe('LoginForm · US5 Elementos del diseño fuera de alcance', () => {
       screen.getByRole('button', { name: 'Iniciar sesión' }),
       screen.getByRole('button', { name: 'Google' }),
       screen.getByRole('button', { name: 'Apple' }),
-      screen.getByRole('button', { name: 'Regístrate' }),
+      screen.getByRole('link', { name: 'Regístrate' }),
     ];
     for (const element of expected) {
       await user.tab();
@@ -231,6 +231,39 @@ describe('LoginForm · US5 Elementos del diseño fuera de alcance', () => {
     await user.click(screen.getByRole('button', { name: 'Google' }));
     await submit();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+});
+
+describe('LoginForm · enlace a registro y aviso de registro exitoso (002)', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/login'));
+
+  it('US3/AC2 FR-018: "Regístrate" es un enlace a /registro y ya no muestra "Función no disponible"', async () => {
+    const { user } = setup();
+    const link = screen.getByRole('link', { name: 'Regístrate' });
+    expect(link).toHaveAttribute('href', '/registro');
+
+    await user.click(link);
+
+    expect(window.location.pathname).toBe('/registro');
+    expect(
+      screen.queryByText('Función no disponible en esta demostración'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US1/AC1 FR-012: con successNotice muestra el aviso de registro exitoso anunciado como status', () => {
+    setup(createAuthStub(), { successNotice: true });
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '¡Registro exitoso! Ya puedes iniciar sesión.',
+    );
+  });
+
+  it('FR-012: sin successNotice no se muestra el aviso', () => {
+    setup();
+
+    expect(
+      screen.queryByText('¡Registro exitoso! Ya puedes iniciar sesión.'),
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -5,18 +5,21 @@ import { Alert } from '@/ui/components/Alert/Alert';
 import { Button } from '@/ui/components/Button/Button';
 import { Checkbox } from '@/ui/components/Checkbox/Checkbox';
 import { Divider } from '@/ui/components/Divider/Divider';
+import { Link } from '@/ui/components/Link/Link';
 import { PasswordField } from '@/ui/components/PasswordField/PasswordField';
 import { SocialButton } from '@/ui/components/SocialButton/SocialButton';
 import { TextField } from '@/ui/components/TextField/TextField';
+import shared from '@/ui/styles/authForm.module.css';
 import { useLoginForm } from './useLoginForm';
 import { WelcomeView } from './WelcomeView';
 import styles from './LoginForm.module.css';
 
 type LoginFormProps = {
   authenticate: Authenticate;
+  successNotice?: boolean;
 };
 
-export function LoginForm({ authenticate }: LoginFormProps) {
+export function LoginForm({ authenticate, successNotice = false }: LoginFormProps) {
   const { state, change, blur, submit, logout, toggleRemember, showNotice } =
     useLoginForm(authenticate);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -43,11 +46,13 @@ export function LoginForm({ authenticate }: LoginFormProps) {
   const notAvailable = () => showNotice(MESSAGES.FEATURE_UNAVAILABLE);
 
   return (
-    <form className={styles.form} noValidate onSubmit={handleSubmit}>
-      <div className={styles.heading}>
-        <h1 className={styles.title}>Bienvenido de nuevo</h1>
-        <p className={styles.subtitle}>Ingresa a tu cuenta para continuar</p>
+    <form className={shared.form} noValidate onSubmit={handleSubmit}>
+      <div className={shared.heading}>
+        <h1 className={shared.title}>Bienvenido de nuevo</h1>
+        <p className={shared.subtitle}>Ingresa a tu cuenta para continuar</p>
       </div>
+
+      {successNotice && <Alert tone="info">{MESSAGES.REGISTER_SUCCESS}</Alert>}
 
       <TextField
         label="Correo electrónico"
@@ -99,18 +104,16 @@ export function LoginForm({ authenticate }: LoginFormProps) {
 
       <Divider>o continúa con</Divider>
 
-      <div className={styles.social}>
+      <div className={shared.social}>
         <SocialButton provider="Google" onClick={notAvailable} />
         <SocialButton provider="Apple" onClick={notAvailable} />
       </div>
 
       {state.notice && <Alert tone="info">{state.notice}</Alert>}
 
-      <p className={styles.footer}>
+      <p className={shared.footer}>
         ¿No tienes cuenta?
-        <Button variant="link" onClick={notAvailable}>
-          Regístrate
-        </Button>
+        <Link href="/registro">Regístrate</Link>
       </p>
     </form>
   );

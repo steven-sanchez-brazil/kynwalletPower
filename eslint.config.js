@@ -41,4 +41,9 @@ export default tseslint.config(
     files: ['src/ui/**'],
     rules: layer(['@/infrastructure/*'], 'La UI no depende de la infraestructura.'),
   },
+  // Único lugar autorizado a escribir en consola: el registro estructurado sin datos personales (8.7).
+  {
+    files: ['src/infrastructure/ConsoleRegistrationEventLogger.ts'],
+    rules: { 'no-console': ['error', { allow: ['info'] }] },
+  },
 );
