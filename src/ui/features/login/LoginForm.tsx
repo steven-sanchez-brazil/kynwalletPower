@@ -14,13 +14,25 @@ import styles from './LoginForm.module.css';
 
 type LoginFormProps = {
   authenticate: Authenticate;
+  onGoToRegister: () => void;
+  /** Mueve el foco al título al montar; se usa al llegar desde otra pantalla (WCAG 2.4.3). */
+  focusHeadingOnMount?: boolean;
 };
 
-export function LoginForm({ authenticate }: LoginFormProps) {
+export function LoginForm({
+  authenticate,
+  onGoToRegister,
+  focusHeadingOnMount = false,
+}: LoginFormProps) {
   const { state, change, blur, submit, logout, toggleRemember, showNotice } =
     useLoginForm(authenticate);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusHeadingOnMount) headingRef.current?.focus();
+  }, [focusHeadingOnMount]);
 
   // US2-4: tras credenciales incorrectas, el foco vuelve a la contraseña.
   useEffect(() => {
@@ -45,7 +57,9 @@ export function LoginForm({ authenticate }: LoginFormProps) {
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
       <div className={styles.heading}>
-        <h1 className={styles.title}>Bienvenido de nuevo</h1>
+        <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
+          Bienvenido de nuevo
+        </h1>
         <p className={styles.subtitle}>Ingresa a tu cuenta para continuar</p>
       </div>
 
@@ -108,7 +122,7 @@ export function LoginForm({ authenticate }: LoginFormProps) {
 
       <p className={styles.footer}>
         ¿No tienes cuenta?
-        <Button variant="link" onClick={notAvailable}>
+        <Button variant="link" onClick={onGoToRegister}>
           Regístrate
         </Button>
       </p>

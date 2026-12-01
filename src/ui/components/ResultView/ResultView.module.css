@@ -1,4 +1,4 @@
-.welcome {
+.result {
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -15,7 +15,7 @@
   box-shadow: none;
 }
 
-.subtitle {
+.message {
   margin: -14px 0 0;
   font-size: 16px;
   color: var(--neutral-600);

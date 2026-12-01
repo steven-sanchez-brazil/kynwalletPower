@@ -4,13 +4,16 @@ import { createAuthStub } from '@/test/authStub';
 import { TEST_ACCOUNT } from '@/test/fixtures';
 import { LoginForm } from './LoginForm';
 
-function setup(stub = createAuthStub()) {
+function setup(stub = createAuthStub(), options: { focusHeadingOnMount?: boolean } = {}) {
   const user = userEvent.setup();
-  render(<LoginForm authenticate={stub.authenticate} />);
+  const onGoToRegister = vi.fn();
+  render(
+    <LoginForm authenticate={stub.authenticate} onGoToRegister={onGoToRegister} {...options} />,
+  );
   const email = screen.getByLabelText('Correo electrónico');
   const password = screen.getByLabelText('Contraseña');
   const submit = () => user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
-  return { user, stub, email, password, submit };
+  return { user, stub, onGoToRegister, email, password, submit };
 }
 
 describe('LoginForm · US1 Iniciar sesión con credenciales válidas', () => {
@@ -179,7 +182,7 @@ describe('LoginForm · US3 Validar los campos antes de enviar', () => {
 });
 
 describe('LoginForm · US5 Elementos del diseño fuera de alcance', () => {
-  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple', 'Regístrate'])(
+  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple'])(
     'US5-1: "%s" muestra el aviso y conserva los datos',
     async (name) => {
       const { user, stub, email, password } = setup();
@@ -260,5 +263,33 @@ describe('LoginForm · seguridad (FR-012)', () => {
 
     setItem.mockRestore();
     consoleSpies.forEach((spy) => spy.mockRestore());
+  });
+});
+
+describe('LoginForm · US4 Navegación a Registro (FR-016)', () => {
+  it('US4-1: "Regístrate" invoca onGoToRegister y no muestra el aviso de función no disponible', async () => {
+    const { user, onGoToRegister } = setup();
+    await user.click(screen.getByRole('button', { name: 'Regístrate' }));
+    expect(onGoToRegister).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('US4-4: "Regístrate" se alcanza y se activa solo con teclado', async () => {
+    const { user, onGoToRegister } = setup();
+    screen.getByRole('button', { name: 'Regístrate' }).focus();
+    await user.keyboard('{Enter}');
+    expect(onGoToRegister).toHaveBeenCalledOnce();
+  });
+
+  it('con focusHeadingOnMount el título recibe el foco al montar', () => {
+    setup(createAuthStub(), { focusHeadingOnMount: true });
+    expect(screen.getByRole('heading', { level: 1, name: 'Bienvenido de nuevo' })).toHaveFocus();
+  });
+
+  it('sin focusHeadingOnMount el foco no se mueve en la carga inicial', () => {
+    setup();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Bienvenido de nuevo' }),
+    ).not.toHaveFocus();
   });
 });

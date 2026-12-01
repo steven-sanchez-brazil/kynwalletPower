@@ -1,11 +1,25 @@
-# KynWallet · Inicio de sesión (demo)
+# KynWallet · Inicio de sesión y registro (demo)
 
-Demostración funcional, solo del lado del cliente, de la pantalla de inicio de sesión de la
-billetera virtual KynWallet. Reproduce el diseño de Figma
-([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2)),
-valida los campos y simula la autenticación contra cuentas ficticias, sin backend ni base de datos.
+Demostración funcional, solo del lado del cliente, de las pantallas de inicio de sesión y de
+registro de la billetera virtual KynWallet. Reproducen el diseño de Figma
+([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2)
+y 04 · Registro, resumido en [`figma-registro.md`](figma-registro.md)), validan los campos y simulan
+la autenticación y el registro, sin backend ni base de datos.
 
-Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/).
+Especificación, plan y tareas:
+
+- Inicio de sesión: [`specs/001-login-billetera/`](specs/001-login-billetera/).
+- Registro: [`specs/002-registro-billetera/`](specs/002-registro-billetera/).
+
+## Flujo
+
+La aplicación siempre arranca en el inicio de sesión. Desde ahí, **Regístrate** abre el registro y
+**Inicia sesión** (o **Ir a iniciar sesión** tras crear la cuenta) vuelve al login. No hay router:
+la navegación es un estado de `App` y el registro no tiene dirección propia.
+
+Las cuentas registradas viven **solo en memoria**: el login las reconoce mientras no se recargue la
+página y desaparecen al recargar. Un correo ya existente (de demostración o de la sesión) no se puede
+registrar de nuevo.
 
 ## Requisitos
 
@@ -29,7 +43,8 @@ VITE_DEMO_USERS=[{"email":"tu.correo@example.com","password":"minimo-8-caractere
   código fuente o en archivos versionados.
 - ⚠️ Al ser una aplicación solo-cliente, el valor de `VITE_DEMO_USERS` queda incluido en el bundle
   compilado. Usa únicamente cuentas ficticias.
-- Si la variable falta o es inválida, la pantalla muestra "Servicio de acceso no disponible".
+- Si la variable falta o es inválida, el login muestra "Servicio de acceso no disponible" y el registro
+  muestra "Servicio de registro no disponible".
 
 ## Scripts
 
@@ -50,15 +65,15 @@ Clean Architecture ligera. Las dependencias apuntan hacia el dominio y ESLint lo
 
 ```text
 src/
-├── domain/          # Tipos, reglas de validación y textos. Sin React.
-├── application/     # Caso de uso `authenticate` y puerto `AuthGateway`
-├── infrastructure/  # `InMemoryAuthGateway` (simulación, 1 s) y `loadDemoAccounts`
+├── domain/          # Tipos, reglas de validación (login y registro) y textos. Sin React.
+├── application/     # Casos de uso `authenticate` y `register`; puertos `AuthGateway` y `RegistrationGateway`
+├── infrastructure/  # `InMemoryAuthGateway`, `InMemoryRegistrationGateway` (simulación, 1 s) y `loadDemoAccounts`
 ├── ui/
 │   ├── styles/      # Tokens de Figma (`tokens.css`) y estilos globales
-│   ├── components/  # Button, TextField, PasswordField, Checkbox, SocialButton, Divider, Alert
-│   ├── layout/      # BrandPanel
-│   └── features/login/  # LoginScreen, LoginForm, WelcomeView, reducer y hook
-├── App.tsx
+│   ├── components/  # Button, TextField, PasswordField, Checkbox, SocialButton, Divider, Alert, ResultView
+│   ├── layout/      # AuthScreen (dos paneles) y BrandPanel
+│   └── features/    # login/ (LoginForm, WelcomeView) y register/ (RegisterForm), cada una con su reducer y hook
+├── App.tsx          # Estado de vista: login o registro
 └── main.tsx         # Raíz de composición (inyección de dependencias)
 ```
 
@@ -73,5 +88,11 @@ requisito que verifica (por ejemplo, `US2-1`, `FR-012`) para mantener la trazabi
   en `src/ui/styles/tokens.css`). Detalle en `specs/001-login-billetera/research.md` (R3).
 - Los iconos de Google, Apple y del control de visibilidad son los marcadores de posición del
   diseño de Figma.
-- Fuera de alcance: recuperar contraseña, registro, acceso con Google/Apple, persistencia de
-  "Recordarme" y bloqueo por intentos fallidos. Al activarlos se muestra un aviso.
+- Fuera de alcance: recuperar contraseña, acceso y registro con Google/Apple, el enlace "términos y
+  condiciones", persistencia de "Recordarme" y de las cuentas registradas, verificación de correo y
+  bloqueo por intentos fallidos. Al activarlos se muestra un aviso.
+- Las contraseñas de las cuentas registradas se guardan en memoria sin cifrar, igual que las de
+  demostración: no hay red ni almacenamiento (`specs/002-registro-billetera/research.md`, R4).
+- Los colores de Figma 04 · Registro tampoco alcanzan WCAG 2.1 AA; se usan los mismos tokens
+  accesibles que en el login. Las desviaciones de Figma del registro (logo y tarjeta reutilizados,
+  divisor simétrico, formulario centrado) están en `specs/002-registro-billetera/plan.md`.

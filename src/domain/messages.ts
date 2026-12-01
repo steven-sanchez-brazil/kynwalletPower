@@ -8,4 +8,13 @@ export const MESSAGES = {
   INVALID_CREDENTIALS: 'Correo o contraseña incorrectos',
   UNAVAILABLE: 'Servicio de acceso no disponible. Intenta más tarde.',
   FEATURE_UNAVAILABLE: 'Función no disponible en esta demostración',
+  NAME_REQUIRED: 'Ingresa tu nombre completo',
+  NAME_TOO_SHORT: 'El nombre debe tener al menos 2 caracteres',
+  NAME_TOO_LONG: 'El nombre no puede superar 80 caracteres',
+  NAME_INVALID: 'El nombre solo puede incluir letras, espacios, apóstrofes, guiones y puntos',
+  CONFIRM_REQUIRED: 'Confirma tu contraseña',
+  CONFIRM_MISMATCH: 'Las contraseñas no coinciden',
+  TERMS_REQUIRED: 'Debes aceptar los términos y condiciones',
+  EMAIL_TAKEN: 'No fue posible crear la cuenta con ese correo. Intenta con otro o inicia sesión.',
+  REGISTER_UNAVAILABLE: 'Servicio de registro no disponible. Intenta más tarde.',
 } as const;
