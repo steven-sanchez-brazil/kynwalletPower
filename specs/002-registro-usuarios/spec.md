@@ -33,6 +33,18 @@ regístrate con", botones Google y Apple, y enlace "¿Ya tienes cuenta? Inicia s
 **Documentos de referencia**: no existe BRD ni ARD para esta feature (Constitución 6.3). Las reglas
 de negocio provienen del mensaje del Área de Negocio y del enunciado del laboratorio.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Tras registrarse, ¿la cuenta nueva debe servir para iniciar sesión en la misma sesión del
+  navegador? → A: Sí; la cuenta queda disponible para iniciar sesión hasta recargar la página, y la
+  verificación de correo duplicado incluye las cuentas de demostración y las creadas en la sesión.
+- Q: ¿Cómo se muestra el aviso "Próximamente"? → A: Como aviso dentro de la página (mismo estilo de
+  avisos que el inicio de sesión), no como ventana emergente del navegador.
+- Q: En móvil, ¿qué se muestra sobre el formulario? → A: Una barra compacta de marca con el logo
+  KynWallet, igual que el inicio de sesión; el titular, el texto de apoyo y la tarjeta se ocultan.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear una cuenta con datos válidos (Priority: P1)
@@ -63,6 +75,9 @@ sesión con un mensaje de éxito.
 5. **Given** el usuario llegó a la pantalla de inicio de sesión tras registrarse, **When** recarga
    o vuelve a entrar a la pantalla de inicio de sesión, **Then** el mensaje de éxito ya no se
    muestra.
+6. **Given** el usuario acaba de crear su cuenta y no ha recargado la página, **When** inicia
+   sesión con el correo y la contraseña registrados, **Then** accede y ve la bienvenida con el
+   nombre completo que registró.
 
 ---
 
@@ -158,8 +173,9 @@ distribución.
 
 1. **Given** un ancho de pantalla de escritorio (960 px o más), **When** carga el registro,
    **Then** se ven dos paneles: el de marca a la izquierda y el formulario a la derecha.
-2. **Given** un ancho de móvil (menos de 960 px), **When** carga el registro, **Then** solo se ve
-   el formulario, sin panel de marca, y no hay desplazamiento horizontal desde 320 px de ancho.
+2. **Given** un ancho de móvil (menos de 960 px), **When** carga el registro, **Then** se ve una
+   barra compacta con el logo KynWallet y debajo el formulario (sin titular, texto de apoyo ni
+   tarjeta), y no hay desplazamiento horizontal desde 320 px de ancho.
 
 ---
 
@@ -216,7 +232,8 @@ distribución.
 - **FR-014**: Tras un error de envío (FR-012, FR-013) el sistema DEBE vaciar los campos de
   contraseña y confirmación y conservar el resto de los datos.
 - **FR-015**: Los botones "Google" y "Apple" y el enlace "términos y condiciones" DEBEN mostrar el
-  aviso "Próximamente" sin alterar los datos del formulario.
+  aviso "Próximamente" dentro de la página (no como ventana emergente del navegador), anunciado a
+  tecnologías de asistencia, sin alterar los datos del formulario.
 - **FR-016**: El enlace "Inicia sesión" DEBE llevar a la pantalla de inicio de sesión (`/login`),
   y el enlace "Regístrate" de la pantalla de inicio de sesión DEBE llevar a la pantalla de registro
   (`/registro`).
@@ -227,7 +244,10 @@ distribución.
   ocultar su contenido.
 - **FR-019**: En anchos de 960 px o más, la pantalla DEBE mostrar el panel de marca (logo,
   "Comienza tu camino financiero.", texto de apoyo y tarjeta ilustrativa) junto al formulario; en
-  anchos menores DEBE mostrar solo el formulario, sin desplazamiento horizontal desde 320 px.
+  anchos menores DEBE mostrar solo una barra compacta con el logo y el formulario, sin
+  desplazamiento horizontal desde 320 px.
+- **FR-023**: Una cuenta creada con éxito DEBE poder usarse para iniciar sesión hasta que se
+  recargue la página; el nombre de bienvenida DEBE ser el nombre completo registrado.
 - **FR-020**: La pantalla DEBE reproducir los colores, tipografía y distribución del frame
   "04 · Registro" de Figma, salvo los ajustes de contraste aprobados para la pantalla de inicio de
   sesión.
@@ -272,11 +292,10 @@ distribución.
   con una cuenta creada antes durante la misma sesión del navegador.
 - Las cuentas creadas no se conservan al recargar la página (persistencia fuera de alcance).
 - La dirección de la pantalla de registro es `/registro`, en español como el resto del producto.
-- El aviso "Próximamente" se muestra dentro de la página, en el mismo estilo de avisos que la
-  pantalla de inicio de sesión.
 - Se reutilizan los ajustes de contraste ya aprobados en la pantalla de inicio de sesión cuando un
   color de Figma no alcanza WCAG 2.1 AA.
-- En móvil no se muestra el panel de marca, conforme al requisito "solo el formulario".
+- "Solo el formulario" en móvil se interpreta como en el inicio de sesión: se ocultan titular,
+  texto de apoyo y tarjeta, y se conserva la barra compacta con el logo (ver Clarifications).
 
 ### Fuera de alcance
 
