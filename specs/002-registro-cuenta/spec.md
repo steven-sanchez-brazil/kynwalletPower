@@ -189,7 +189,8 @@ sin perder los datos ingresados.
 2. **Given** la pantalla de registro, **When** el usuario activa el enlace "términos y
    condiciones", **Then** se muestra el aviso "Próximamente" y la casilla no cambia de estado.
 3. **Given** el aviso "Próximamente" visible, **When** es mostrado, **Then** es anunciado por
-   tecnologías de asistencia y desaparece por sí solo o al cerrarlo, sin bloquear el formulario.
+   tecnologías de asistencia, no bloquea el formulario y se oculta al enviar el formulario
+   (mismo comportamiento que el aviso del inicio de sesión).
 
 ---
 
@@ -245,9 +246,10 @@ sin perder los datos ingresados.
 - **FR-008**: La casilla de términos DEBE estar marcada para crear la cuenta.
 - **FR-009**: Cada mensaje de error DEBE mostrarse debajo del campo o la casilla a la que
   corresponde, al salir del campo y al intentar enviar, y DEBE ocultarse cuando el valor se
-  corrija. Los textos de los mensajes son los definidos en la Historia 2 y en Edge Cases
-  ("El nombre no puede superar los 100 caracteres", "El correo no puede superar los 254
-  caracteres", "La contraseña no puede superar los 128 caracteres" para las longitudes máximas).
+  corrija. Los textos de los mensajes son los definidos en la Historia 2; para las longitudes
+  máximas se usan "El nombre no puede superar 100 caracteres" y, igual que en el inicio de
+  sesión, "Ingresa un correo electrónico válido" (correo > 254) y "La contraseña no puede superar
+  128 caracteres".
 - **FR-010**: El sistema NO DEBE crear la cuenta mientras exista cualquier error de validación;
   al enviar con errores, el foco DEBE moverse al primer elemento con error.
 - **FR-011**: Las reglas de validación de correo y contraseña DEBEN ser las mismas que usa el
@@ -366,9 +368,10 @@ sin perder los datos ingresados.
   aviso "Función no disponible en esta demostración" para sus otros elementos.
 - Se aplican al registro las mismas decisiones visuales del login: reutilización de tokens
   (incluido `--neutral-500` en lugar de `#8A8BA8`), sustituciones de color por contraste y el
-  logo de la feature 001. El degradado del panel de marca, el chip de la tarjeta, el divisor
-  asimétrico y la columna desplazada 10 px se resuelven en el plan sin copiar las imprecisiones
-  del frame (ver `docs/figma/04-registro.md` §9).
+  logo de la feature 001. El degradado del panel de marca es el exacto del frame (token propio,
+  por fidelidad al diseño). El chip de la tarjeta, el divisor asimétrico y la columna desplazada
+  10 px se resuelven en el plan sin copiar las imprecisiones del frame (ver
+  `docs/figma/04-registro.md` §9).
 - En móvil se oculta el panel de marca por completo, como pidió el usuario; la identidad de la
   marca queda en el título del formulario.
 - El idioma de la interfaz es español.

@@ -145,6 +145,7 @@ facilitar la trazabilidad; por eso no se crea `tests/`.
 | Violación / desviación | Por qué es necesaria | Alternativa más simple rechazada porque |
 |---|---|---|
 | Colores de texto, botón y bordes distintos a los de Figma (`--brand-700`, `--neutral-600`, `--neutral-border`) | Los tokens originales no alcanzan WCAG AA (2.26–3.56:1, ver research R3); la Constitución 8.4 es OBLIGATORIA. **Requiere aprobación del responsable de diseño (8.6).** | Reproducir los colores exactos incumple 8.4 y SC-005 |
+| Texto blanco del panel de marca con contraste < AA sobre `--brand-gradient` (≈ 2.7:1 en la zona del titular). Se detectó el 2026-12-01 durante el plan de la feature 002 | Fidelidad al degradado de Figma. Cubierto por la excepción temporal **EXC-001**, vigente hasta el 2027-03-01 ([specs/002-registro-cuenta/plan.md](../002-registro-cuenta/plan.md#excepciones-constitución-91)) | El ajuste para cumplir AA (oscurecer paradas o capa oscura) está documentado en EXC-001 y solo cambia tokens |
 | Cuentas de demostración en `.env.local` en vez de "predefinidas en el código", como pidió el usuario | La Constitución 5.3 y FR-011 prohíben credenciales en archivos versionados | Un arreglo en el código solo es viable con una excepción aprobada y temporal (9.1). Si se aprueba, se cambia solo `loadDemoAccounts.ts`. |
 
 ## Implementation Notes (2026-10-14)
