@@ -1,11 +1,30 @@
-# KynWallet · Inicio de sesión (demo)
+# KynWallet · Inicio de sesión y registro (demo)
 
-Demostración funcional, solo del lado del cliente, de la pantalla de inicio de sesión de la
-billetera virtual KynWallet. Reproduce el diseño de Figma
+Demostración funcional, solo del lado del cliente, de las pantallas de inicio de sesión y de
+registro de la billetera virtual KynWallet. Reproduce el diseño de Figma
 ([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2)),
 valida los campos y simula la autenticación contra cuentas ficticias, sin backend ni base de datos.
 
-Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/).
+Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/) (login) y
+[`specs/002-registro-usuarios/`](specs/002-registro-usuarios/) (registro, frame
+[04 · Registro](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=31-2)).
+
+## Rutas
+
+| Ruta            | Pantalla                                                               |
+| --------------- | ---------------------------------------------------------------------- |
+| `/login`        | Inicio de sesión (también `/` y cualquier ruta desconocida)            |
+| `/registro`     | Registro: nombre, correo, celular (+51), contraseña segura y términos  |
+| `/verificacion` | Código de 6 dígitos "enviado por SMS" antes de crear la cuenta (CR-01) |
+
+Flujo (CR-01): `/registro` → `/verificacion` → `/login` con aviso y el correo prellenado. El SMS es
+**simulado**: el código válido es `123456`. "Reenviar código" se habilita a los 60 s y tras 3
+códigos incorrectos se bloquea el ingreso durante 5 minutos. Sin registro en curso (o al recargar),
+`/verificacion` vuelve a `/registro`.
+
+Las cuentas se crean solo después de verificar el celular y se guardan en memoria, junto a las de
+`VITE_DEMO_USERS`: sirven para iniciar sesión hasta que se recarga la página. Correo y celular no
+se pueden repetir.
 
 ## Requisitos
 
@@ -25,6 +44,7 @@ VITE_DEMO_USERS=[{"email":"tu.correo@example.com","password":"minimo-8-caractere
 ```
 
 - `password`: de 8 a 128 caracteres. `displayName`: de 1 a 80 caracteres. Los correos no se pueden repetir.
+- `phone` (opcional, CR-01): celular de 9 dígitos que empieza en 9, para probar "celular repetido".
 - `.env.local` no se versiona: la Constitución del proyecto (regla 5.3) prohíbe credenciales en el
   código fuente o en archivos versionados.
 - ⚠️ Al ser una aplicación solo-cliente, el valor de `VITE_DEMO_USERS` queda incluido en el bundle
@@ -50,14 +70,15 @@ Clean Architecture ligera. Las dependencias apuntan hacia el dominio y ESLint lo
 
 ```text
 src/
-├── domain/          # Tipos, reglas de validación y textos. Sin React.
-├── application/     # Caso de uso `authenticate` y puerto `AuthGateway`
-├── infrastructure/  # `InMemoryAuthGateway` (simulación, 1 s) y `loadDemoAccounts`
+├── domain/          # Tipos, reglas de validación (login y registro) y textos. Sin React.
+├── application/     # Casos de uso `authenticate` y `register`, puertos `AuthGateway` y `RegistrationGateway`
+├── infrastructure/  # Gateways en memoria (simulación, 1 s) y `loadDemoAccounts`
 ├── ui/
 │   ├── styles/      # Tokens de Figma (`tokens.css`) y estilos globales
 │   ├── components/  # Button, TextField, PasswordField, Checkbox, SocialButton, Divider, Alert
-│   ├── layout/      # BrandPanel
-│   └── features/login/  # LoginScreen, LoginForm, WelcomeView, reducer y hook
+│   ├── layout/      # BrandPanel y AuthLayout (panel de marca + formulario)
+│   ├── navigation/  # useRoute: /login ↔ /registro con la History API, sin dependencias
+│   └── features/    # login/ (LoginForm, WelcomeView) y register/ (RegisterForm), con reducer y hook
 ├── App.tsx
 └── main.tsx         # Raíz de composición (inyección de dependencias)
 ```
@@ -73,5 +94,6 @@ requisito que verifica (por ejemplo, `US2-1`, `FR-012`) para mantener la trazabi
   en `src/ui/styles/tokens.css`). Detalle en `specs/001-login-billetera/research.md` (R3).
 - Los iconos de Google, Apple y del control de visibilidad son los marcadores de posición del
   diseño de Figma.
-- Fuera de alcance: recuperar contraseña, registro, acceso con Google/Apple, persistencia de
-  "Recordarme" y bloqueo por intentos fallidos. Al activarlos se muestra un aviso.
+- Fuera de alcance: recuperar contraseña, acceso o registro con Google/Apple, persistencia de
+  "Recordarme", verificación de correo y bloqueo por intentos fallidos. Al activarlos se muestra
+  un aviso.
