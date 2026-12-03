@@ -1,8 +1,14 @@
+import type { ReactNode } from 'react';
 import logoMark from '@/ui/assets/logo-mark.svg';
 import styles from './BrandPanel.module.css';
 
+type BrandPanelProps = {
+  title?: ReactNode;
+  subtitle?: ReactNode;
+};
+
 /** Panel de marca del diseño (Figma, nodo 2:3). */
-export function BrandPanel() {
+export function BrandPanel({ title, subtitle }: BrandPanelProps) {
   return (
     <header className={styles.panel}>
       <div className={styles.logo}>
@@ -12,12 +18,16 @@ export function BrandPanel() {
 
       <div className={styles.headline}>
         <p className={styles.title}>
-          Tu dinero,
-          <br />
-          sin fronteras.
+          {title ?? (
+            <>
+              Tu dinero,
+              <br />
+              sin fronteras.
+            </>
+          )}
         </p>
         <p className={styles.subtitle}>
-          Envía, recibe y paga en segundos. Una billetera pensada para tu día a día.
+          {subtitle ?? 'Envía, recibe y paga en segundos. Una billetera pensada para tu día a día.'}
         </p>
       </div>
 

@@ -14,9 +14,11 @@ import styles from './LoginForm.module.css';
 
 type LoginFormProps = {
   authenticate: Authenticate;
+  successNotice?: string;
+  onRegister?: () => void;
 };
 
-export function LoginForm({ authenticate }: LoginFormProps) {
+export function LoginForm({ authenticate, successNotice, onRegister }: LoginFormProps) {
   const { state, change, blur, submit, logout, toggleRemember, showNotice } =
     useLoginForm(authenticate);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -41,6 +43,7 @@ export function LoginForm({ authenticate }: LoginFormProps) {
 
   // FR-016: elementos del diseño fuera del alcance de la demostración.
   const notAvailable = () => showNotice(MESSAGES.FEATURE_UNAVAILABLE);
+  const navigateToRegistration = onRegister ?? notAvailable;
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -48,6 +51,8 @@ export function LoginForm({ authenticate }: LoginFormProps) {
         <h1 className={styles.title}>Bienvenido de nuevo</h1>
         <p className={styles.subtitle}>Ingresa a tu cuenta para continuar</p>
       </div>
+
+      {successNotice && <Alert tone="info">{successNotice}</Alert>}
 
       <TextField
         label="Correo electrónico"
@@ -108,7 +113,7 @@ export function LoginForm({ authenticate }: LoginFormProps) {
 
       <p className={styles.footer}>
         ¿No tienes cuenta?
-        <Button variant="link" onClick={notAvailable}>
+        <Button variant="link" onClick={navigateToRegistration}>
           Regístrate
         </Button>
       </p>

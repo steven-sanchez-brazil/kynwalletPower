@@ -1,11 +1,13 @@
-# KynWallet · Inicio de sesión (demo)
+# KynWallet · Acceso y registro (demo)
 
-Demostración funcional, solo del lado del cliente, de la pantalla de inicio de sesión de la
-billetera virtual KynWallet. Reproduce el diseño de Figma
-([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2)),
-valida los campos y simula la autenticación contra cuentas ficticias, sin backend ni base de datos.
+Demostración funcional, solo del lado del cliente, de las pantallas de inicio de sesión y registro
+de la billetera virtual KynWallet. Reproduce los diseños de Figma
+([01 · Login](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=2-2) y
+[04 · Registro](https://www.figma.com/design/f7uDsv8sh6ZOtK2OitTqtg/Billetera-Virtual---Prototipos?node-id=31-2)),
+valida los campos y simula la autenticación y creación de cuentas ficticias, sin backend ni base de datos.
 
-Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/).
+Especificaciones, planes y tareas: [`specs/001-login-billetera/`](specs/001-login-billetera/) y
+[`specs/002-registro-usuarios/`](specs/002-registro-usuarios/).
 
 ## Requisitos
 
@@ -30,6 +32,10 @@ VITE_DEMO_USERS=[{"email":"tu.correo@example.com","password":"minimo-8-caractere
 - ⚠️ Al ser una aplicación solo-cliente, el valor de `VITE_DEMO_USERS` queda incluido en el bundle
   compilado. Usa únicamente cuentas ficticias.
 - Si la variable falta o es inválida, la pantalla muestra "Servicio de acceso no disponible".
+- Rutas disponibles: `/login` para iniciar sesión y `/register` para crear una cuenta.
+- Las cuentas nuevas viven solo en memoria y pueden iniciar sesión durante la sesión actual de la
+  aplicación; se pierden al recargar la página.
+- La aceptación de términos es obligatoria. El texto se muestra sin enlace durante esta demo.
 
 ## Scripts
 
@@ -51,13 +57,14 @@ Clean Architecture ligera. Las dependencias apuntan hacia el dominio y ESLint lo
 ```text
 src/
 ├── domain/          # Tipos, reglas de validación y textos. Sin React.
-├── application/     # Caso de uso `authenticate` y puerto `AuthGateway`
-├── infrastructure/  # `InMemoryAuthGateway` (simulación, 1 s) y `loadDemoAccounts`
+├── application/     # Casos de uso `authenticate` y `register`, puertos de acceso
+├── infrastructure/  # Adaptadores en memoria y `loadDemoAccounts`
 ├── ui/
 │   ├── styles/      # Tokens de Figma (`tokens.css`) y estilos globales
 │   ├── components/  # Button, TextField, PasswordField, Checkbox, SocialButton, Divider, Alert
 │   ├── layout/      # BrandPanel
-│   └── features/login/  # LoginScreen, LoginForm, WelcomeView, reducer y hook
+│   ├── features/login/        # LoginScreen, LoginForm, WelcomeView, reducer y hook
+│   └── features/registration/ # RegistrationScreen y RegistrationForm
 ├── App.tsx
 └── main.tsx         # Raíz de composición (inyección de dependencias)
 ```
@@ -73,5 +80,6 @@ requisito que verifica (por ejemplo, `US2-1`, `FR-012`) para mantener la trazabi
   en `src/ui/styles/tokens.css`). Detalle en `specs/001-login-billetera/research.md` (R3).
 - Los iconos de Google, Apple y del control de visibilidad son los marcadores de posición del
   diseño de Figma.
-- Fuera de alcance: recuperar contraseña, registro, acceso con Google/Apple, persistencia de
-  "Recordarme" y bloqueo por intentos fallidos. Al activarlos se muestra un aviso.
+- Google y Apple en registro muestran «Próximamente»; no inician autenticación externa.
+- Fuera de alcance: recuperación de contraseña, integraciones reales con Google/Apple, backend,
+  persistencia de cuentas y bloqueo por intentos fallidos. La opción "Recordarme" no persiste datos.

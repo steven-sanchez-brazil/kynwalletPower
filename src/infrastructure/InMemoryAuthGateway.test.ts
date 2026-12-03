@@ -1,7 +1,10 @@
 import { TEST_ACCOUNT } from '@/test/fixtures';
+import type { DemoAccount } from '@/domain/auth';
+import { InMemoryDemoAccountStore } from './InMemoryDemoAccountStore';
 import { InMemoryAuthGateway } from './InMemoryAuthGateway';
 
-const gateway = (accounts = [TEST_ACCOUNT]) => new InMemoryAuthGateway(accounts, { delayMs: 0 });
+const gateway = (accounts: readonly DemoAccount[] | null = [TEST_ACCOUNT]) =>
+  new InMemoryAuthGateway(new InMemoryDemoAccountStore(accounts), { delayMs: 0 });
 
 describe('InMemoryAuthGateway (contracts/auth-gateway.md)', () => {
   afterEach(() => {
@@ -38,7 +41,9 @@ describe('InMemoryAuthGateway (contracts/auth-gateway.md)', () => {
   });
 
   it('C4: configuración ausente → unavailable', async () => {
-    const result = await new InMemoryAuthGateway(null, { delayMs: 0 }).authenticate({
+    const result = await new InMemoryAuthGateway(new InMemoryDemoAccountStore(null), {
+      delayMs: 0,
+    }).authenticate({
       email: TEST_ACCOUNT.email,
       password: TEST_ACCOUNT.password,
     });
@@ -68,10 +73,26 @@ describe('InMemoryAuthGateway (contracts/auth-gateway.md)', () => {
     expect(JSON.stringify(result)).not.toContain(TEST_ACCOUNT.password);
   });
 
+  it('autentica una cuenta añadida al mismo almacén durante la sesión', async () => {
+    const store = new InMemoryDemoAccountStore([TEST_ACCOUNT]);
+    store.addAccount({
+      email: 'ada@example.test',
+      password: 'password1',
+      displayName: 'Ada Lovelace',
+    });
+
+    const result = await new InMemoryAuthGateway(store, { delayMs: 0 }).authenticate({
+      email: 'ada@example.test',
+      password: 'password1',
+    });
+
+    expect(result).toEqual({ kind: 'success', displayName: 'Ada Lovelace' });
+  });
+
   it('FR-008: espera delayMs antes de responder (1000 ms por defecto)', async () => {
     vi.useFakeTimers();
     const onResolve = vi.fn();
-    new InMemoryAuthGateway([TEST_ACCOUNT])
+    new InMemoryAuthGateway(new InMemoryDemoAccountStore([TEST_ACCOUNT]))
       .authenticate({ email: TEST_ACCOUNT.email, password: TEST_ACCOUNT.password })
       .then(onResolve);
     await vi.advanceTimersByTimeAsync(999);

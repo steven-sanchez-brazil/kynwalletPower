@@ -24,4 +24,22 @@ describe('Checkbox', () => {
     const { container } = render(<Controlled />);
     await expectNoA11yViolations(container);
   });
+
+  it('anuncia el error de aceptación y lo asocia con la casilla', () => {
+    render(
+      <Checkbox
+        label="Acepto los términos y condiciones"
+        checked={false}
+        onChange={vi.fn()}
+        error="Debes aceptar los términos y condiciones"
+      />,
+    );
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Acepto los términos y condiciones',
+    });
+    expect(checkbox).toHaveAttribute('aria-invalid', 'true');
+    expect(checkbox).toHaveAccessibleDescription('Debes aceptar los términos y condiciones');
+    expect(screen.getByRole('alert')).toHaveTextContent('Debes aceptar los términos y condiciones');
+  });
 });
